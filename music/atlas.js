@@ -59,8 +59,9 @@ function instrumentList(s){
  return '<div class="instrument-list"><small>Instrumentos y voces habituales</small><ul>'+instruments[s.i].map(i=>'<li>'+instrument(i)+'<div>'+instrumentNames[i]+'</div></li>').join('')+'</ul></div>'
 }
 function timeline(s){
- const icons=instruments[s.i].map(instrument).join('')
- return '<div class="sound-progress" role="progressbar" aria-label="Progreso de la escucha" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-valuetext="0 de 16 segundos"><div class="sound-icons" aria-hidden="true">'+icons+'</div><div class="sound-icons filled" aria-hidden="true">'+icons+'</div></div>'
+ const sheet=Math.floor(s.i/4), row=(s.i%4)*100/3
+ // La escena es continua: solo el color de los instrumentos o las voces se revela.
+ return '<div class="sound-progress" style="--row:'+row+'%;--scene:url(escena-'+sheet+'.png);--light:url(escena-'+sheet+'-luz.png)" role="progressbar" aria-label="Progreso de la escucha" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-valuetext="0 de 16 segundos"><div class="sound-scene" aria-hidden="true"></div><div class="sound-light" aria-hidden="true"><div></div></div></div>'
 }
 const playGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12 8 19Z" fill="currentColor"/></svg>'
 const pauseGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H11V19H8ZM14 5H17V19H14Z" fill="currentColor"/></svg>'
