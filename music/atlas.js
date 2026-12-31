@@ -59,8 +59,11 @@ function sleeve(s,i){
  const tile=s.i*2+i
  return '<i class="art" aria-hidden="true" style="background-position:'+tile%8*100/7+'% '+Math.floor(tile/8)*100/3+'%"></i>'
 }
-function vinyl(){
- return '<svg class="vinyl" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="80" cy="80" r="78"/><circle cx="80" cy="80" r="24"/><circle cx="80" cy="80" r="3"/><path d="M14 55 A71 71 0 0 1 57 13 M145 105 A70 70 0 0 1 119 138" stroke-width="2"/><path d="M22 51 A65 65 0 0 1 44 26 M139 106 A65 65 0 0 1 108 139"/></svg>'
+// Cada ambiente corresponde al contexto histórico de la ficha.
+const rooms={
+ gregoriano:0, renacimiento:1, barroco:2, clasicismo:2, romanticismo:3,
+ flamenco:3, blues:4, jazz:4, samba:4, 'rock-roll':5, soul:5, rock:6,
+ reggae:6, disco:6, 'hip-hop':7, house:7
 }
 let service='Spotify'
 try{if(localStorage.getItem('atlas.music.platform')==='YouTube')service='YouTube'}catch{}
@@ -69,7 +72,7 @@ function context(s){
   const [,title,artist]=work
   return '<a class="record" data-style="'+s.i+'" data-work="'+i+'" href="'+destinations(work)[service]+'" target="_blank" rel="noopener noreferrer">'+sleeve(s,i)+'<bdi>'+title+'</bdi><sub>'+artist+'</sub></a>'
  }).join('')
- return '<div class="context"><small>Repertorio · '+s.place+'</small><div class="services" role="group" aria-label="Plataforma de búsqueda">'+['Spotify','YouTube'].map(n=>'<button aria-pressed="'+(service===n)+'">'+n+'</button>').join('')+'</div><div class="wall layout'+(s.i%4)+(s.works.length===3?' trio':'')+'">'+vinyl()+vinyl()+items+'</div>'+(!focusStyle?'<a class="go" href="'+path(s)+'">Explorar '+s.works.length+' obras <span>↗︎</span></a>':'')+'</div>'
+ return '<div class="context"><small>Repertorio · '+s.place+'</small><div class="services" role="group" aria-label="Plataforma de búsqueda">'+['Spotify','YouTube'].map(n=>'<button aria-pressed="'+(service===n)+'">'+n+'</button>').join('')+'</div><div class="wall room'+rooms[s.id]+' layout'+(s.i%4)+(s.works.length===3?' trio':'')+'">'+items+'</div>'+(!focusStyle?'<a class="go" href="'+path(s)+'">Explorar '+s.works.length+' obras <span>↗︎</span></a>':'')+'</div>'
 }
 function setPlatform(name){
  service=name
@@ -93,7 +96,7 @@ const refs=[
 ['Library of Congress · Hip hop','blogs.loc.gov/loc/2021/01/citizen-dj-noah-webster-and-the-value-of-copyright/'],
 ['Choose Chicago · House','www.choosechicago.com/blog/nightlife/your-guide-to-chicago-house-music-history-venues-events-and-more/'],
 ['Musicmap · Géneros populares','musicmap.info/']]
-const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas y miniaturas creadas con IA para el atlas. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los sonidos sintéticos simplifican ritmo y textura. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
+const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas, paredes ilustradas y miniaturas creadas con IA para el atlas. Los ambientes evocan cada época de forma libre. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los sonidos sintéticos simplifican ritmo y textura. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
 function home(){
  all('nav a[href*="#"]').forEach(a=>a.href=a.hash)
  $('main').innerHTML='<section class="cover"><div><small>Vol. 02　 /　 Atlas visual</small><h1>Música</h1><p>Dieciséis estilos.<br>Tres pistas para reconocer cada uno.</p><a class="go" href="#cronologia"><span>↓</span> Explorar el atlas</a></div><img src="cover.webp" alt="Trompetista de perfil sobre fondo bermellón"></section><section id="cronologia"><h2>Cronología</h2><p>De la liturgia europea a los clubes de Chicago. Periodos, tradiciones y géneros por orden aproximado de consolidación.</p>'+groups.map((g,j)=>'<h3>'+g+'</h3><div class="grid">'+estilos.slice(j*4,j*4+4).map(s=>'<a href="#'+s.id+'">'+graph(s)+'<strong>'+s.title+'</strong>'+s.date+'</a>').join('')+'</div>').join('')+'</section><div id="fichas">'+estilos.map(card).join('')+'</div><section id="comparar"><h2>Comparar</h2>'+pairs.map(([a,b,label,q])=>'<div class="pair"><small>'+label+'</small><h3>'+q+'</h3><div>'+[estilos[a],estilos[b]].map(s=>'<div>'+graph(s)+play(s)+'<p>'+s.idea+'</p><a href="#'+s.id+'">Ver ficha ↑</a></div>').join('')+'</div></div>').join('')+'</section>'+footer
