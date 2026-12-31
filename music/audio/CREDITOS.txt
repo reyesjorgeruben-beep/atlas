@@ -1,0 +1,16 @@
+Atlas visual de música — créditos de instrumentos muestreados
+
+Las secuencias de notas son los ejercicios didácticos originales del atlas.
+Los timbres MIDI se han renderizado con FluidSynth y el banco de sonido
+TimGM6mb.sf2, instalado en el entorno de trabajo.
+SoundFont: copyright 2004 Tim Brechbill y 2010 David Bolton.
+Licencia del SoundFont original: GNU GPL versión 2.
+Fuente del banco: https://github.com/musescore/musescore-old/commit/90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef
+Información y atribuciones del paquete: https://packages.debian.org/timgm6mb-soundfont
+Texto de licencia: GPL-2.txt
+Código de regeneración: ../tools/render_audio.py
+
+Los archivos MP3 no contienen grabaciones comerciales ni melodías tomadas
+del repertorio citado. Son renderizados de los ejercicios originales.
+El banco SoundFont no forma parte del repositorio. La licencia indicada
+corresponde al banco de sonidos; no se cambia la licencia del resto del atlas.

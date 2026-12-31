@@ -112,7 +112,7 @@ const refs=[
 ['Library of Congress · Hip hop','blogs.loc.gov/loc/2021/01/citizen-dj-noah-webster-and-the-value-of-copyright/'],
 ['Choose Chicago · House','www.choosechicago.com/blog/nightlife/your-guide-to-chicago-house-music-history-venues-events-and-more/'],
 ['Musicmap · Géneros populares','musicmap.info/']]
-const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas, paredes ilustradas, iconos de instrumentos y miniaturas creadas con IA para el atlas. Los ambientes evocan cada época de forma libre. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los sonidos sintéticos simplifican ritmo y textura. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
+const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas, paredes ilustradas, iconos de instrumentos y miniaturas creadas con IA para el atlas. Los ambientes evocan cada época de forma libre. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los patrones didácticos originales combinan percusión sintética con instrumentos muestreados de TimGM6mb (Tim Brechbill y David Bolton, SoundFont GPL-2). Las voces son timbres corales muestreados, no grabaciones de cantantes interpretando las obras. <a href="audio/CREDITOS.txt">Créditos de audio</a>. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
 function home(){
  all('nav a[href*="#"]').forEach(a=>a.href=a.hash)
  $('main').innerHTML='<section class="cover"><div><small>Vol. 02　 /　 Atlas visual</small><h1>Música</h1><p>Dieciséis estilos.<br>Tres pistas para reconocer cada uno.</p><a class="go" href="#cronologia"><span>↓</span> Explorar el atlas</a></div><img src="cover.webp" alt="Trompetista de perfil sobre fondo bermellón"></section><section id="cronologia"><h2>Cronología</h2><p>De la liturgia europea a los clubes de Chicago. Periodos, tradiciones y géneros por orden aproximado de consolidación.</p>'+groups.map((g,j)=>'<h3>'+g+'</h3><div class="grid">'+estilos.slice(j*4,j*4+4).map(s=>'<a href="#'+s.id+'">'+graph(s)+'<strong>'+s.title+'</strong>'+s.date+'</a>').join('')+'</div>').join('')+'</section><div id="fichas">'+estilos.map(card).join('')+'</div><section id="comparar"><h2>Comparar</h2>'+pairs.map(([a,b,label,q])=>'<div class="pair"><small>'+label+'</small><h3>'+q+'</h3><div>'+[estilos[a],estilos[b]].map(s=>'<div>'+graph(s)+transport(s,true)+'<p>'+s.idea+'</p><a href="#'+s.id+'">Ver ficha ↑</a></div>').join('')+'</div></div>').join('')+'</section>'+footer
@@ -125,11 +125,40 @@ setPlatform(service)
 addEventListener('pageshow',()=>{try{setPlatform(localStorage.getItem('atlas.music.platform')==='YouTube'?'YouTube':'Spotify')}catch{}})
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
 // Ejercicios de percepción. El mismo patrón alimenta el dibujo y el audio.
-let ctx,master,source,active,started,position=0,frame
-function render(s,solo){
- const rate=24000,buf=ctx.createBuffer(1,16*rate,rate),out=buf.getChannelData(0)
+let ctx,master,source,active,started,position=0,frame,pending=null,basicSound=false
+const sampledStyles=new Set(['gregoriano','renacimiento','barroco','clasicismo','romanticismo','blues','jazz','rock-roll','soul','rock','reggae','disco','house'])
+const sampleCache=new Map(), sampleRequests=new Map()
+function loadSamples(s){
+ if(!sampledStyles.has(s.id))return Promise.resolve(null)
+ if(sampleCache.has(s.id)){
+  const pack=sampleCache.get(s.id)
+  sampleCache.delete(s.id);sampleCache.set(s.id,pack)
+  return Promise.resolve(pack)
+ }
+ if(sampleRequests.has(s.id))return sampleRequests.get(s.id)
+ const request=fetch('audio/'+s.id+'.mp3?v=9').then(r=>{
+  if(!r.ok)throw Error('No se pudo cargar el instrumento')
+  return r.arrayBuffer()
+ }).then(data=>ctx.decodeAudioData(data)).then(pack=>{
+  if(pack.duration<47.8||!pack.numberOfChannels)throw Error('Audio incompleto')
+  sampleCache.set(s.id,pack)
+  while(sampleCache.size>3)sampleCache.delete(sampleCache.keys().next().value)
+  return pack
+ }).finally(()=>sampleRequests.delete(s.id))
+ sampleRequests.set(s.id,request)
+ return request
+}
+function render(s,solo,pack=null){
+ const rate=pack?pack.sampleRate:24000,buf=ctx.createBuffer(1,16*rate,rate),out=buf.getChannelData(0)
  s.tracks.forEach((t,r)=>{
  if(solo!==undefined&&r!==+solo)return
+ // Las notas MIDI se renderizaron por separado con un banco de muestras.
+ // Las pistas de percusión conservan su forma original.
+ if(pack&&/[1-8]/.test(t)){
+  const stem=pack.getChannelData(0),offset=r*16*rate
+  for(let n=0;n<out.length&&offset+n<stem.length;n++)out[n]+=stem[offset+n]
+  return
+ }
  const dt=4/t.length
  for(let loop=0;loop<4;loop++)[...t].forEach((c,j)=>{
  if(c==='.')return
@@ -163,7 +192,7 @@ function setProgress(scope,pos){
  if(out){
  const solo=active&&audioScope(active)===scope?active.dataset.solo:undefined
  const label=solo===undefined?'Mezcla':'Solo · '+names[active.dataset.track][solo]
- out.textContent=label+' · 0:'+String(Math.floor(pos)).padStart(2,'0')+' / 0:16'
+ out.textContent=label+' · 0:'+String(Math.floor(pos)).padStart(2,'0')+' / 0:16'+(basicSound&&active&&audioScope(active)===scope?' · Sonido básico':'')
  }
 }
 function paint(){
@@ -189,8 +218,8 @@ function focusMix(button,solo){
 function transportState(scope,state){
  const play=scope.querySelector('.play')
  if(!play)return
- play.innerHTML=state==='playing'?pauseGlyph:playGlyph
- play.setAttribute('aria-label',state==='playing'?'Pausar escucha':state==='paused'?'Continuar escucha':state==='ended'?'Repetir escucha':'Reproducir mezcla')
+ play.innerHTML=state==='playing'||state==='loading'?pauseGlyph:playGlyph
+ play.setAttribute('aria-label',state==='playing'?'Pausar escucha':state==='loading'?'Cancelar carga':state==='paused'?'Continuar escucha':state==='ended'?'Repetir escucha':'Reproducir mezcla')
  play.dataset.state=state
 }
 function clearSelection(button){
@@ -199,6 +228,7 @@ function clearSelection(button){
  if(em)em.textContent=button.dataset.label
 }
 function stop(clear=true,ended=false){
+ pending=null
  cancelAnimationFrame(frame)
  if(source){
  position=Math.min(duration,ctx.currentTime-started)
@@ -221,6 +251,7 @@ function stop(clear=true,ended=false){
  clearSelection(active)
  focusMix(active)
  active=null
+ basicSound=false
  position=0
  scope.querySelectorAll('line').forEach(l=>l.setAttribute('visibility','hidden'))
  setProgress(scope,0)
@@ -233,20 +264,40 @@ function stop(clear=true,ended=false){
  setProgress(scope,position)
  }
 }
-function toggle(button,forceMix=false){
+async function toggle(button,forceMix=false){
  const scope=audioScope(button)
  // El botón general controla la selección activa, incluida una pista aislada.
  const b=!forceMix&&button.classList.contains('play')&&active&&audioScope(active)===scope?active:button
- if(active===b&&source){stop(false);return}
+ if(active===b&&(source||pending)){stop(false);return}
  if(active!==b)stop()
  if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=.65;master.connect(ctx.destination)}
  ctx.resume()
  active=b
  b.dataset.current='true'
- const {track,solo}=b.dataset
+ const {track,solo}=b.dataset, s=estilos[+track]
  focusMix(b,solo)
+ // Aislar una pista de percusión no exige descargar el banco de instrumentos.
+ const needsSamples=sampledStyles.has(s.id)&&(solo===undefined||/[1-8]/.test(s.tracks[+solo]))
+ let pack=null
+ basicSound=false
+ if(needsSamples){
+  if(sampleCache.has(s.id)){
+   pack=sampleCache.get(s.id)
+   sampleCache.delete(s.id);sampleCache.set(s.id,pack)
+  }else{
+   const token={}
+   pending=token
+   transportState(scope,'loading')
+   const out=scope.querySelector('output')
+   if(out)out.textContent='Cargando instrumentos…'
+   try{pack=await loadSamples(s)}catch(err){console.warn('Atlas: audio muestreado no disponible',err)}
+   if(pending!==token||active!==b)return
+   pending=null
+   basicSound=!pack
+  }
+ }
  source=ctx.createBufferSource()
- source.buffer=render(estilos[+track],solo)
+ source.buffer=render(s,solo,pack)
  source.connect(master)
  source.onended=()=>stop(true,true)
  started=ctx.currentTime-position

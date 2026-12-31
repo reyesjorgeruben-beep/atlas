@@ -226,8 +226,8 @@ sub{font-size:11px;opacity:.82;margin-top:4px}
  display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border:1px solid var(--accent);
  color:var(--accent);border-radius:50%;transition:background-color .15s,color .15s;
 }
-.transport .play:hover,.transport .play[data-state=playing]{background:var(--accent);color:var(--paper)}
-.dark .transport .play:hover,.dark .transport .play[data-state=playing]{color:#132e30}
+.transport .play:hover,.transport .play[data-state=playing],.transport .play[data-state=loading]{background:var(--accent);color:var(--paper)}
+.dark .transport .play:hover,.dark .transport .play[data-state=playing],.dark .transport .play[data-state=loading]{color:#132e30}
 .transport .play svg{width:24px;height:24px}
 .sound-progress{--played:0%;flex:1;position:relative;min-width:0;aspect-ratio:4;overflow:hidden}
 .sound-scene,.sound-light>div{position:absolute;inset:0;mask-size:100% 400%;mask-position:0 var(--row);mask-repeat:no-repeat}
