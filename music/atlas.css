@@ -208,3 +208,48 @@ sub{font-size:11px;opacity:.82;margin-top:4px}
  .wall.trio .record{width:100%}
  .wall.trio .record bdi{font-size:10px}
 }
+
+/* Instrumentación habitual y reproducción ilustrada. */
+.instrument-icon{
+ display:block;flex:none;width:100%;aspect-ratio:1;
+ background-color:currentColor;
+ mask-image:url(instrumentos-a.png);mask-size:400% 400%;mask-position:var(--ix) var(--iy);
+ mask-repeat:no-repeat;
+}
+.instrument-icon.sheet1{mask-image:url(instrumentos-b.png)}
+.instrument-list{margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.instrument-list ul{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;list-style:none;padding:0;margin:7px 0 0}
+.instrument-list li{flex:1;min-width:0;max-width:96px;text-align:center;font-size:clamp(10px,2.4cqw,12px);line-height:1.2}
+.instrument-list li .instrument-icon{width:min(100%,52px);margin:0 auto 4px;color:var(--ink)}
+.dark .instrument-list li .instrument-icon{color:#faf5eb}
+.transport{margin:18px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+.transport-row{display:flex;align-items:center;gap:14px}
+.transport .play{
+ display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border:1px solid var(--accent);
+ color:var(--accent);border-radius:50%;transition:background-color .15s,color .15s;
+}
+.transport .play:hover,.transport .play[data-state=playing]{background:var(--accent);color:var(--paper)}
+.dark .transport .play:hover,.dark .transport .play[data-state=playing]{color:#132e30}
+.transport .play svg{width:24px;height:24px}
+.sound-progress{--played:0%;flex:1;position:relative;min-width:0;color:var(--accent);padding-block:2px;overflow:hidden}
+.sound-icons{display:flex;align-items:center;justify-content:space-evenly;gap:4px;opacity:.19}
+.sound-icons.filled{position:absolute;inset:2px 0;opacity:1;clip-path:inset(0 calc(100% - var(--played)) 0 0)}
+.sound-icons .instrument-icon{width:min(22%,65px)}
+.sound-icons:has(.instrument-icon:nth-child(2):last-child) .instrument-icon{width:min(40%,88px)}
+.transport-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-left:60px;min-height:30px}
+.transport-foot output,.full-mix{font-size:11px;line-height:1.3;margin:0;color:inherit;font-variant-numeric:tabular-nums}
+.full-mix{color:var(--accent);min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.full-mix[hidden]{display:none}
+.exercise-note{font-size:11px;opacity:.75;margin:10px 0 0}
+.pair .transport{max-width:300px}
+.pair .transport-row{gap:7px}
+.pair .transport .play{width:36px;height:36px;min-height:36px}
+.pair .transport .play svg{width:20px;height:20px}
+.pair .transport-foot{padding-left:0}
+@media(max-width:650px){
+ .instrument-list li .instrument-icon{width:min(100%,44px)}
+ .instrument-list{margin-bottom:18px;padding-bottom:12px}
+ .pair .sound-icons{gap:1px}
+ .pair .transport-row{flex-wrap:wrap}
+ .pair .sound-progress{flex-basis:100%}
+}

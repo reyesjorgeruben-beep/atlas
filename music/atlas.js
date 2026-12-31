@@ -1,8 +1,7 @@
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], num=i=>String(i+1).padStart(2,'0')
-const focusStyle=estilos.find(s=>s.id===new URLSearchParams(location.search).get('estilo'))
+const legacyStyle=estilos.find(s=>s.id===new URLSearchParams(location.search).get('estilo'))
 const groups=['Del canto a la orquesta','Del escenario a la calle','La banda eléctrica','Pistas de baile']
 const pairs=[[0,1,'Voces a capela','¿Entran juntas o se persiguen?'],[2,3,'Melodía y bajo','¿Se encadenan dibujos o se equilibran dos frases?'],[6,7,'División desigual del pulso','¿Se turnan dos frases o camina el bajo sin parar?'],[9,11,'Caja en dos y cuatro','¿Se balancean las parejas de notas o se dobla un riff?'],[13,15,'Cuatro golpes por vuelta','¿Salta el bajo o se añade una capa de acordes?']]
-const path=s=>'index.html?estilo='+s.id
 // El índice de la pista coincide siempre con su fila y con el canal de render().
 const names=[
  ['Voz 1','Voz 2','Voz 3'], ['Voz alta','Voz media','Voz grave'],
@@ -46,14 +45,32 @@ const details=s=>'<div class="reading"><small>Cómo leer el ejercicio</small>'+
  (s.i===0?'Las tres voces cantan las mismas notas a la vez. Por eso coinciden los dibujos. Aísla cada voz para comparar su timbre.':'De izquierda a derecha, de agudo a grave. En la mezcla, sigue el mismo orden de arriba abajo. En la percusión manda el timbre.')+
  '<aside>Lee de izquierda a derecha. Cada punto marca el inicio de una nota o un golpe. Los puntos alineados en vertical en la mezcla suenan a la vez. En las melodías, cuanto más alto está el punto, más aguda es la nota.</aside></div>'+
  '<div class="details">'+s.keys.map(([term,text],r)=>'<button data-track="'+s.i+'" data-solo="'+r+'"><small>'+num(r)+' · '+names[s.i][r]+'</small>'+graph(s,r)+'<strong>'+term+'</strong>'+text+'<em>▷ Aislar '+num(r)+'</em></button>').join('')+'</div>'
-const play=s=>'<button class="play" data-track="'+s.i+'">▷　Escuchar '+s.title+'</button>'
-const player=s=>'<div class="player"><small>Las tres pistas juntas</small><div class="mix"><div>'+names[s.i].map((n,r)=>'<div data-row="'+r+'">'+num(r)+' · '+n+'</div>').join('')+'</div>'+graph(s)+'</div><output>Ejercicio de oído · 16 s · Cuatro vueltas</output>'+play(s).replace('Escuchar '+s.title,'Escuchar mezcla')+'<div class="controls"><button data-reset="'+s.i+'" aria-label="Repetir desde el principio">↺</button><progress max="16" value="0" aria-label="Progreso"></progress><label>Vol. <input type="range" min="0" max="100" value="65" aria-label="Volumen"></label></div></div>'
+// Instrumentación habitual, independiente de las pistas sintéticas del ejercicio.
+const instrumentNames=['Voz','Coro','Órgano de tubos','Viola da gamba','Clave','Violín','Flauta','Violonchelo','Piano','Trompa','Clarinete','Guitarra española','Palmas','Cajón','Guitarra acústica','Armónica','Contrabajo','Trompeta','Saxofón','Batería','Surdo','Tamborim','Cavaquinho','Pandeiro','Guitarra eléctrica','Bajo eléctrico','Voz amplificada','Órgano eléctrico','Congas','Tocadiscos','Caja de ritmos','Sintetizador']
+const instruments=[
+ [0,1],[1,3,5,11],[4,5,7,2],[5,7,10,9],[8,5,7,9],[0,11,12,13],
+ [0,14,15,8],[17,18,16,19],[20,21,22,23],[24,16,8,19],[26,27,17,19],[24,25,19,8],
+ [26,24,25,19],[25,19,31,28],[26,29,30,31],[29,30,31,28]
+]
+function instrument(index){
+ return '<i class="instrument-icon sheet'+Math.floor(index/16)+'" style="--ix:'+index%4*100/3+'%;--iy:'+Math.floor(index%16/4)*100/3+'%" aria-hidden="true"></i>'
+}
+function instrumentList(s){
+ return '<div class="instrument-list"><small>Instrumentos y voces habituales</small><ul>'+instruments[s.i].map(i=>'<li>'+instrument(i)+'<div>'+instrumentNames[i]+'</div></li>').join('')+'</ul></div>'
+}
+function timeline(s){
+ const icons=instruments[s.i].map(instrument).join('')
+ return '<div class="sound-progress" role="progressbar" aria-label="Progreso de la escucha" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-valuetext="0 de 16 segundos"><div class="sound-icons" aria-hidden="true">'+icons+'</div><div class="sound-icons filled" aria-hidden="true">'+icons+'</div></div>'
+}
+const playGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12 8 19Z" fill="currentColor"/></svg>'
+const pauseGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H11V19H8ZM14 5H17V19H14Z" fill="currentColor"/></svg>'
+function transport(s,compare=false){
+ return '<div class="transport"><div class="transport-row"><button type="button" class="play" data-track="'+s.i+'" aria-label="Reproducir '+(compare?s.title:'mezcla')+'">'+playGlyph+'</button>'+timeline(s)+'</div><div class="transport-foot"><output>Mezcla · 0:00 / 0:16</output>'+(!compare?'<button type="button" class="full-mix" hidden>Volver a la mezcla</button>':'')+'</div></div>'
+}
+const player=s=>'<div class="player"><small>Las tres pistas juntas</small><div class="mix"><div>'+names[s.i].map((n,r)=>'<div data-row="'+r+'">'+num(r)+' · '+n+'</div>').join('')+'</div>'+graph(s)+'</div>'+transport(s)+'<aside class="exercise-note">Ejercicio de oído · 16 s · Cuatro vueltas</aside></div>'
 function destinations([,title,artist]){
  const query=encodeURIComponent((title+' '+artist).replaceAll(' · ',' ').replace('Anónimo','gregoriano').replace('Tradición latina','gregoriano'))
  return {Spotify:'https://open.spotify.com/search/'+query,YouTube:'https://www.youtube.com/results?search_query='+query}
-}
-function platforms(work){
- return '<div class="platforms">'+Object.entries(destinations(work)).map(([service,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+service+' ↗︎</a>').join('')+'</div>'
 }
 function sleeve(s,i){
  if(i===2)return '<i class="art extra" aria-hidden="true" style="background-position:'+s.i%4*100/3+'% '+Math.floor(s.i/4)*100/3+'%"></i>'
@@ -73,7 +90,7 @@ function context(s){
   const [,title,artist]=work
   return '<a class="record" data-style="'+s.i+'" data-work="'+i+'" href="'+destinations(work)[service]+'" target="_blank" rel="noopener noreferrer">'+sleeve(s,i)+'<bdi>'+title+'</bdi><sub>'+artist+'</sub></a>'
  }).join('')
- return '<div class="context"><small>Repertorio · '+s.place+'</small><div class="services" role="group" aria-label="Plataforma de búsqueda">'+['Spotify','YouTube'].map(n=>'<button aria-pressed="'+(service===n)+'">'+n+'</button>').join('')+'</div><div class="wall room'+rooms[s.id]+' layout'+(s.i%4)+(s.works.length===3?' trio':'')+'">'+items+'</div>'+(!focusStyle?'<a class="go" href="'+path(s)+'">Explorar '+s.works.length+' obras <span>↗︎</span></a>':'')+'</div>'
+ return '<div class="context">'+instrumentList(s)+'<small>Repertorio · '+s.place+'</small><div class="services" role="group" aria-label="Plataforma de búsqueda">'+['Spotify','YouTube'].map(n=>'<button aria-pressed="'+(service===n)+'">'+n+'</button>').join('')+'</div><div class="wall room'+rooms[s.id]+' layout'+(s.i%4)+(s.works.length===3?' trio':'')+'">'+items+'</div></div>'
 }
 function setPlatform(name){
  service=name
@@ -97,44 +114,20 @@ const refs=[
 ['Library of Congress · Hip hop','blogs.loc.gov/loc/2021/01/citizen-dj-noah-webster-and-the-value-of-copyright/'],
 ['Choose Chicago · House','www.choosechicago.com/blog/nightlife/your-guide-to-chicago-house-music-history-venues-events-and-more/'],
 ['Musicmap · Géneros populares','musicmap.info/']]
-const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas, paredes ilustradas y miniaturas creadas con IA para el atlas. Los ambientes evocan cada época de forma libre. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los sonidos sintéticos simplifican ritmo y textura. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
+const footer='<footer class="dark"><h3>Fuentes y créditos</h3><p>Selección editorial de tradiciones europeas y músicas populares de las Américas y el Caribe. Las fechas aproximan la consolidación de cada estilo. Las épocas se solapan y el espacio no mide años.</p><p>Fotografías simuladas, paredes ilustradas, iconos de instrumentos y miniaturas creadas con IA para el atlas. Los ambientes evocan cada época de forma libre. Las miniaturas son interpretaciones visuales de las obras, no portadas originales. Diagramas y ejercicios originales de Atlas visual. Los sonidos sintéticos simplifican ritmo y textura. Las obras citadas se buscan por título y autor o intérprete en Spotify y YouTube y conservan sus derechos.</p>'+refs.map(([n,u])=>'<a href="https://'+u+'">'+n+' ↗︎</a>').join('')+'<a href="#top">Volver arriba ↑</a></footer>'
 function home(){
  all('nav a[href*="#"]').forEach(a=>a.href=a.hash)
- $('main').innerHTML='<section class="cover"><div><small>Vol. 02　 /　 Atlas visual</small><h1>Música</h1><p>Dieciséis estilos.<br>Tres pistas para reconocer cada uno.</p><a class="go" href="#cronologia"><span>↓</span> Explorar el atlas</a></div><img src="cover.webp" alt="Trompetista de perfil sobre fondo bermellón"></section><section id="cronologia"><h2>Cronología</h2><p>De la liturgia europea a los clubes de Chicago. Periodos, tradiciones y géneros por orden aproximado de consolidación.</p>'+groups.map((g,j)=>'<h3>'+g+'</h3><div class="grid">'+estilos.slice(j*4,j*4+4).map(s=>'<a href="#'+s.id+'">'+graph(s)+'<strong>'+s.title+'</strong>'+s.date+'</a>').join('')+'</div>').join('')+'</section><div id="fichas">'+estilos.map(card).join('')+'</div><section id="comparar"><h2>Comparar</h2>'+pairs.map(([a,b,label,q])=>'<div class="pair"><small>'+label+'</small><h3>'+q+'</h3><div>'+[estilos[a],estilos[b]].map(s=>'<div>'+graph(s)+play(s)+'<p>'+s.idea+'</p><a href="#'+s.id+'">Ver ficha ↑</a></div>').join('')+'</div></div>').join('')+'</section>'+footer
+ $('main').innerHTML='<section class="cover"><div><small>Vol. 02　 /　 Atlas visual</small><h1>Música</h1><p>Dieciséis estilos.<br>Tres pistas para reconocer cada uno.</p><a class="go" href="#cronologia"><span>↓</span> Explorar el atlas</a></div><img src="cover.webp" alt="Trompetista de perfil sobre fondo bermellón"></section><section id="cronologia"><h2>Cronología</h2><p>De la liturgia europea a los clubes de Chicago. Periodos, tradiciones y géneros por orden aproximado de consolidación.</p>'+groups.map((g,j)=>'<h3>'+g+'</h3><div class="grid">'+estilos.slice(j*4,j*4+4).map(s=>'<a href="#'+s.id+'">'+graph(s)+'<strong>'+s.title+'</strong>'+s.date+'</a>').join('')+'</div>').join('')+'</section><div id="fichas">'+estilos.map(card).join('')+'</div><section id="comparar"><h2>Comparar</h2>'+pairs.map(([a,b,label,q])=>'<div class="pair"><small>'+label+'</small><h3>'+q+'</h3><div>'+[estilos[a],estilos[b]].map(s=>'<div>'+graph(s)+transport(s,true)+'<p>'+s.idea+'</p><a href="#'+s.id+'">Ver ficha ↑</a></div>').join('')+'</div></div>').join('')+'</section>'+footer
 
 }
-function library(s){
- document.title=s.title+' · Fonoteca'
- $('main').innerHTML='<a class="back" href="index.html#'+s.id+'">← Volver a la ficha de '+s.title+'</a>'+head(s)+'<p class="definition">'+definitions[s.i]+'</p>'+details(s)+'<div class="bottom">'+player(s)+context(s)+'</div><section class="search"><h2>Fonoteca</h2><input type="search" aria-label="Buscar obra, artista o época" placeholder="Obra, artista o época"> <button>Borrar</button><p aria-live="polite"></p></section><div class="works">'+s.works.map(([group,name,artist,date],i)=>'<button id="obra'+i+'">'+sleeve(s,i)+'<small>'+group+'</small><bdi>'+name+'</bdi><sub>'+artist+' · '+date+'</sub></button>').join('')+'</div>'+footer
- const field=$('.search input'),dialog=$('dialog'),normalize=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- let results
- function filter(){
- results=[]
- all('.works button').forEach((b,i)=>{b.hidden=!normalize(s.works[i].join(' ')).includes(normalize(field.value));if(!b.hidden)results.push(i)})
- $('.search p').textContent=results.length+' de '+s.works.length+' obras'
- }
- field.oninput=filter
- $('.search button').onclick=()=>{field.value='';filter()}
-
- filter()
- function show(i){
- let [g,n,a,d,t]=s.works[i]
- dialog.innerHTML='<button autofocus>Cerrar ×</button><h3>'+n+'</h3>'+a+' · '+d+'<p>'+t+'</p>Buscar esta obra en'+platforms(s.works[i])+'<hr>'
- dialog.querySelector('button').onclick=()=>dialog.close()
- if(results.length>1)for(let k of [-1,1]){
- let b=document.createElement('button');b.textContent=k<0?'← Anterior':'Siguiente →';b.onclick=()=>show(results[(results.indexOf(i)+k+results.length)%results.length]);dialog.append(b)}
- if(!dialog.open)dialog.showModal()
- dialog.querySelector('button').focus()
- }
- all('.works button').forEach((b,i)=>b.onclick=()=>show(i))
-}
-if(focusStyle)library(focusStyle);else home()
+home()
+if(legacyStyle)history.replaceState(null,'',location.pathname+'#'+legacyStyle.id)
 all('.services button').forEach(b=>b.onclick=()=>setPlatform(b.textContent))
 setPlatform(service)
 addEventListener('pageshow',()=>{try{setPlatform(localStorage.getItem('atlas.music.platform')==='YouTube'?'YouTube':'Spotify')}catch{}})
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
 // Ejercicios de percepción. El mismo patrón alimenta el dibujo y el audio.
-let ctx,master,source,active,started,position=0,frame,volume=.65
+let ctx,master,source,active,started,position=0,frame
 function render(s,solo){
  const rate=24000,buf=ctx.createBuffer(1,16*rate,rate),out=buf.getChannelData(0)
  s.tracks.forEach((t,r)=>{
@@ -158,51 +151,117 @@ function render(s,solo){
  if(peak)for(let i=0;i<out.length;i++)out[i]*=.68/peak
  return buf
 }
+const audioScope=button=>button.closest('article,.pair>div>div')
+const duration=16
+function setProgress(scope,pos){
+ pos=Math.max(0,Math.min(duration,pos))
+ const meter=scope.querySelector('.sound-progress')
+ if(meter){
+ meter.style.setProperty('--played',pos/duration*100+'%')
+ meter.setAttribute('aria-valuenow',pos.toFixed(1))
+ meter.setAttribute('aria-valuetext',Math.floor(pos)+' de 16 segundos')
+ }
+ const out=scope.querySelector('output')
+ if(out){
+ const solo=active&&audioScope(active)===scope?active.dataset.solo:undefined
+ const label=solo===undefined?'Mezcla':'Solo · '+names[active.dataset.track][solo]
+ out.textContent=label+' · 0:'+String(Math.floor(pos)).padStart(2,'0')+' / 0:16'
+ }
+}
 function paint(){
- let pos=source?ctx.currentTime-started:position
- let parent=active?.closest('article,.pair>div>div')||$('main')
- const solo=active.dataset.solo
- parent.querySelectorAll('line').forEach(l=>{l.setAttribute('visibility',solo===undefined||l.parentNode.dataset.row===solo?'visible':'hidden');l.setAttribute('transform','translate('+pos%4*45+' 0)')})
- parent.querySelectorAll('progress').forEach(p=>p.value=pos)
+ if(!active)return
+ const pos=source?ctx.currentTime-started:position
+ const scope=audioScope(active),solo=active.dataset.solo
+ scope.querySelectorAll('line').forEach(l=>{
+ l.setAttribute('visibility',solo===undefined||l.parentNode.dataset.row===solo?'visible':'hidden')
+ l.setAttribute('transform','translate('+pos%4*45+' 0)')
+ })
+ setProgress(scope,pos)
  if(source)frame=requestAnimationFrame(paint)
 }
 function focusMix(button,solo){
- const scope=button.closest('article,.pair>div>div')||$('main')
+ const scope=audioScope(button)
  scope.querySelectorAll('.mix [data-row]').forEach(row=>{
-   row.classList.toggle('muted',solo!==undefined&&row.dataset.row!==solo)
-   row.classList.toggle('heard',row.dataset.row===solo)
+ row.classList.toggle('muted',solo!==undefined&&row.dataset.row!==solo)
+ row.classList.toggle('heard',row.dataset.row===solo)
  })
+ const full=scope.querySelector('.full-mix')
+ if(full)full.hidden=solo===undefined
 }
-function stop(clear=true){
+function transportState(scope,state){
+ const play=scope.querySelector('.play')
+ if(!play)return
+ play.innerHTML=state==='playing'?pauseGlyph:playGlyph
+ play.setAttribute('aria-label',state==='playing'?'Pausar escucha':state==='paused'?'Continuar escucha':state==='ended'?'Repetir escucha':'Reproducir mezcla')
+ play.dataset.state=state
+}
+function clearSelection(button){
+ button.removeAttribute('data-current')
+ const em=button.querySelector('em')
+ if(em)em.textContent=button.dataset.label
+}
+function stop(clear=true,ended=false){
  cancelAnimationFrame(frame)
- if(source){position=ctx.currentTime-started;source.onended=null;source.stop();source.disconnect();source=null}
- if(active){
- if(clear)focusMix(active)
+ if(source){
+ position=Math.min(duration,ctx.currentTime-started)
+ source.onended=null
+ if(!ended)source.stop()
+ source.disconnect()
+ source=null
+ }
+ if(!active)return
+ const scope=audioScope(active),selected=active
+ if(ended){
+ position=0
  active.removeAttribute('data-current')
- const status=(active.closest('article,.pair>div>div')||$('main')).querySelector('output')
- if(status)status.textContent=clear?'Ejercicio de oído · 16 s · Cuatro vueltas':'En pausa · '+active.dataset.sound
- let el=active.querySelector('em')||active;el.textContent=clear?active.dataset.label:'▷ Continuar'}
- if(clear){
- position=0;active=null;all('line').forEach(l=>l.setAttribute('visibility','hidden'));all('progress').forEach(p=>p.value=0)
+ const em=selected.querySelector('em')
+ if(em)em.textContent='▷ Repetir'
+ scope.querySelectorAll('line').forEach(l=>l.setAttribute('visibility','hidden'))
+ setProgress(scope,duration)
+ transportState(scope,'ended')
+ }else if(clear){
+ clearSelection(active)
+ focusMix(active)
+ active=null
+ position=0
+ scope.querySelectorAll('line').forEach(l=>l.setAttribute('visibility','hidden'))
+ setProgress(scope,0)
+ transportState(scope,'idle')
+ }else{
+ active.removeAttribute('data-current')
+ const em=selected.querySelector('em')
+ if(em)em.textContent='▷ Continuar'
+ transportState(scope,'paused')
+ setProgress(scope,position)
  }
 }
-function toggle(b){
- if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.connect(ctx.destination)}
- ctx.resume()
+function toggle(button,forceMix=false){
+ const scope=audioScope(button)
+ // El botón general controla la selección activa, incluida una pista aislada.
+ const b=!forceMix&&button.classList.contains('play')&&active&&audioScope(active)===scope?active:button
  if(active===b&&source){stop(false);return}
  if(active!==b)stop()
+ if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=.65;master.connect(ctx.destination)}
+ ctx.resume()
  active=b
  b.dataset.current='true'
  const {track,solo}=b.dataset
  focusMix(b,solo)
- b.dataset.sound=solo===undefined?'Mezcla completa':'Solo '+num(+solo)+' · '+names[track][solo]
- const status=(b.closest('article,.pair>div>div')||$('main')).querySelector('output')
- if(status)status.textContent='Suena · '+b.dataset.sound
- source=ctx.createBufferSource();source.buffer=render(estilos[+b.dataset.track],b.dataset.solo);source.connect(master)
- master.gain.value=volume;source.onended=()=>stop();started=ctx.currentTime-position;source.start(0,position)
- ;(b.querySelector('em')||b).textContent='Ⅱ　Pausa';paint()
+ source=ctx.createBufferSource()
+ source.buffer=render(estilos[+track],solo)
+ source.connect(master)
+ source.onended=()=>stop(true,true)
+ started=ctx.currentTime-position
+ source.start(0,position)
+ const em=b.querySelector('em')
+ if(em)em.textContent='Ⅱ Pausa'
+ transportState(scope,'playing')
+ paint()
 }
-all('[data-track]').forEach(b=>{b.dataset.label=(b.querySelector('em')||b).textContent;b.onclick=()=>toggle(b)})
-all('[data-reset]').forEach(b=>b.onclick=()=>{const target=active?.dataset.track===b.dataset.reset?active:b.closest('.player').querySelector('.play');stop();toggle(target)})
-all('[type=range]').forEach(b=>b.oninput=()=>{volume=b.value/100;if(master)master.gain.value=volume;all('[type=range]').forEach(r=>r.value=b.value)})
+all('[data-track]').forEach(b=>{
+ const em=b.querySelector('em')
+ if(em)b.dataset.label=em.textContent
+ b.onclick=()=>toggle(b)
+})
+all('.full-mix').forEach(b=>b.onclick=()=>toggle(audioScope(b).querySelector('.play'),true))
 addEventListener('pagehide',()=>stop())
