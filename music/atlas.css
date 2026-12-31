@@ -172,3 +172,39 @@ sub{font-size:11px;opacity:.82;margin-top:4px}
  .record sub{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.art,.mix [data-row]{transition:none}}
+
+/* Tres obras como pequeños cuadros. Los pies arrancan del borde izquierdo de la portada. */
+.wall.trio{
+ padding:5cqw 0 22cqw;
+ grid-template-rows:auto auto;
+ row-gap:1.6cqw;
+ align-content:start;
+}
+.wall.trio .record{
+ text-align:left;
+ justify-self:center;
+ width:min(100%,108px);
+ --size:13cqw;
+ margin-top:0;
+}
+.wall.trio .record:first-of-type{grid-column:25/48;grid-row:1}
+.wall.trio .record:nth-of-type(2){grid-column:53/77;grid-row:1;margin-top:3cqw;--size:11.5cqw}
+.wall.trio .record:nth-of-type(3){grid-column:39/64;grid-row:2;margin-top:0;--size:12.5cqw}
+.wall.trio.layout1 .record:first-of-type,.wall.trio.layout3 .record:first-of-type{grid-column:25/49;grid-row:2;--size:12cqw}
+.wall.trio.layout1 .record:nth-of-type(2),.wall.trio.layout3 .record:nth-of-type(2){grid-column:40/64;grid-row:1;margin-top:0;--size:13cqw}
+.wall.trio.layout1 .record:nth-of-type(3),.wall.trio.layout3 .record:nth-of-type(3){grid-column:55/79;grid-row:2;margin-top:2cqw;--size:11.5cqw}
+.wall.trio .art{width:min(var(--size),70px);margin:0;min-width:40px}
+.art.extra{background-image:url(obras-extra.webp);background-size:400% 400%}
+.wall.trio .record bdi,.wall.trio .record sub{text-align:left;text-wrap:pretty;hyphens:auto}
+.wall.trio .record bdi{font-size:clamp(10px,2.2cqw,12px);margin-top:4px;line-height:1.16}
+.wall.trio .record sub{font-size:clamp(9px,1.9cqw,10px);margin-top:2px;line-height:1.16}
+.works button{max-width:108px;text-align:left;width:26vw}
+.works .art{width:72%;max-width:70px;margin:0 0 6px}
+.works button bdi{font-size:12px}
+.works button sub{font-size:10px}
+.works button:nth-child(3){margin-top:12px}
+@container(max-width:390px){
+ .wall.trio{padding:4cqw 0 23cqw;row-gap:2cqw}
+ .wall.trio .record{width:100%}
+ .wall.trio .record bdi{font-size:10px}
+}

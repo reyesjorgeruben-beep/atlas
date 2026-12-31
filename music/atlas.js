@@ -56,6 +56,7 @@ function platforms(work){
  return '<div class="platforms">'+Object.entries(destinations(work)).map(([service,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+service+' ↗︎</a>').join('')+'</div>'
 }
 function sleeve(s,i){
+ if(i===2)return '<i class="art extra" aria-hidden="true" style="background-position:'+s.i%4*100/3+'% '+Math.floor(s.i/4)*100/3+'%"></i>'
  const tile=s.i*2+i
  return '<i class="art" aria-hidden="true" style="background-position:'+tile%8*100/7+'% '+Math.floor(tile/8)*100/3+'%"></i>'
 }
