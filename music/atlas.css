@@ -66,15 +66,6 @@ aside{margin-top:12px}
 dialog{background:var(--paper);width:min(90%,520px);padding:32px;margin:auto}
 dialog::backdrop{background:#08191abf}
 dialog button{margin-right:24px}
-.axis,.branch{position:absolute;pointer-events:none;left:calc(var(--m)*.45);top:0;color:#b08756}
-.axis{border-left:1.5px solid;opacity:.72;transition:height 65ms linear}
-.axis:after{content:'';width:5px;height:5px;border-radius:100%;background:currentColor;position:absolute;bottom:0;left:-3px}
-.branch{width:28%;z-index:1;transform:translateY(-50%)}
-.branch path{stroke:currentColor;fill:none;stroke-dasharray:1;stroke-dashoffset:1;opacity:.17}
-.branch path:first-child{opacity:.55}
-.draw path{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s .25s}
-.draw path:first-child{transition:stroke-dashoffset .25s}
-.past path{transition:none}
 @media(max-width:850px){
 .grid{grid-template-columns:1fr 1fr}
 .details button{padding:24px 3vw}
@@ -100,9 +91,24 @@ section:not(.cover),footer,.bottom{padding:48px var(--m)}
 .pair>div{gap:4vw}
 .play{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){.branch path,.axis{stroke-dashoffset:0;transition:none}.axis{height:100%!important}}
-@media print{.branch,.axis,nav{display:none}}
+@media print{nav{display:none}}
 .definition{margin:38px var(--m);font:clamp(20px,2vw,28px)/1.4 Georgia;max-width:780px}
 span{font-family:Arial,sans-serif}
 .works button:target{box-shadow:inset 0 4px var(--accent)}
 @media(max-width:365px){.details strong{font-size:14px}.details button{font-size:12px}}
+.reading{padding:30px var(--m)}
+.reading small,.player small{margin-bottom:10px}
+.reading aside{max-width:760px;margin-top:8px;font-size:14px}
+.details svg{width:100%;margin:12px auto}
+.details button[data-current]{box-shadow:inset 0 3px var(--accent)}
+.details small{min-height:3em;letter-spacing:.04em}
+.mix{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:stretch;max-width:470px}
+.mix>div{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;font-size:clamp(11px,1.15vw,14px);font-variant-numeric:tabular-nums}
+.mix svg{max-width:none;align-self:center}
+output{display:block;font-size:13px;margin-top:12px}
+.platforms{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:12px}
+.platforms a{border:0;font:600 14px/1.4 Arial,sans-serif;color:var(--accent);padding:12px 0}
+.platforms a:hover{text-decoration:underline}
+.context a i{font-size:16px}
+.context>a:not(.go){padding-bottom:0}
+@media(max-width:650px){.details small{font-size:10px;letter-spacing:0}.details svg{margin:0}.mix>div{font-size:11px}}

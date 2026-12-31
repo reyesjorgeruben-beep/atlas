@@ -13,4 +13,4 @@ Para añadir un volumen crea una carpeta al mismo nivel que music, usa rutas rel
 - music/datos.js contiene las fechas, pistas, ejemplos, definiciones y ejercicios. Conserva los identificadores al editar.
 - music/atlas.js dibuja los esquemas, genera el audio didáctico localmente y gestiona la navegación.
 - music/styles.webp contiene dieciséis ilustraciones en el orden de las fichas. music/cover.webp es la portada. Ambas se generaron con IA.
-- En los ejercicios cada fila dura cuatro segundos. El punto prolonga el intervalo sin ataques, los dígitos indican grados de una escala y k, s, x son percusión grave, caja y ruido agudo. Son ejercicios independientes del repertorio. La consulta en Apple Music requiere conexión.
+- En los ejercicios cada fila dura cuatro segundos. El punto prolonga el intervalo sin ataques, los dígitos indican grados de una escala y k, s, x son percusión grave, caja y ruido agudo. Son ejercicios independientes del repertorio. La búsqueda en Spotify y YouTube requiere conexión.
