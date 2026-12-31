@@ -41,10 +41,7 @@ function graph(s,solo=-1){
 }
 const photo=s=>'<div class="photo" aria-hidden="true"><div style="background-position:'+s.i%4*100/3+'% '+Math.floor(s.i/4)*100/3+'%"></div></div>'
 const head=s=>'<div class="split">'+photo(s)+'<header><small>'+num(s.i)+' / 16　 ·　'+s.date+'</small><h2>'+s.title+'</h2><b>'+s.keys.map(k=>k[0]).join(' · ')+'</b><p>'+s.idea+'</p></header></div>'
-const details=s=>'<div class="reading"><small>Cómo leer el ejercicio</small>'+
- (s.i===0?'Las tres voces cantan las mismas notas a la vez. Por eso coinciden los dibujos. Aísla cada voz para comparar su timbre.':'De izquierda a derecha, de agudo a grave. En la mezcla, sigue el mismo orden de arriba abajo. En la percusión manda el timbre.')+
- '<aside>Lee de izquierda a derecha. Cada punto marca el inicio de una nota o un golpe. Los puntos alineados en vertical en la mezcla suenan a la vez. En las melodías, cuanto más alto está el punto, más aguda es la nota.</aside></div>'+
- '<div class="details">'+s.keys.map(([term,text],r)=>'<button data-track="'+s.i+'" data-solo="'+r+'"><small>'+num(r)+' · '+names[s.i][r]+'</small>'+graph(s,r)+'<strong>'+term+'</strong>'+text+'<em>▷ Aislar '+num(r)+'</em></button>').join('')+'</div>'
+const details=s=>'<div class="details">'+s.keys.map(([term,text],r)=>'<button data-track="'+s.i+'" data-solo="'+r+'"><small>'+num(r)+' · '+names[s.i][r]+'</small>'+graph(s,r)+'<strong>'+term+'</strong>'+text+'<em>▷ Aislar '+num(r)+'</em></button>').join('')+'</div>'
 // Instrumentación habitual, independiente de las pistas sintéticas del ejercicio.
 const instrumentNames=['Voz','Coro','Órgano de tubos','Viola da gamba','Clave','Violín','Flauta','Violonchelo','Piano','Trompa','Clarinete','Guitarra española','Palmas','Cajón','Guitarra acústica','Armónica','Contrabajo','Trompeta','Saxofón','Batería','Surdo','Tamborim','Cavaquinho','Pandeiro','Guitarra eléctrica','Bajo eléctrico','Voz amplificada','Órgano eléctrico','Congas','Tocadiscos','Caja de ritmos','Sintetizador']
 const instruments=[
@@ -60,15 +57,15 @@ function instrumentList(s){
 }
 function timeline(s){
  const sheet=Math.floor(s.i/4), row=(s.i%4)*100/3
- // La escena es continua: solo el color de los instrumentos o las voces se revela.
- return '<div class="sound-progress" style="--row:'+row+'%;--scene:url(escena-'+sheet+'.png);--light:url(escena-'+sheet+'-luz.png)" role="progressbar" aria-label="Progreso de la escucha" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-valuetext="0 de 16 segundos"><div class="sound-scene" aria-hidden="true"></div><div class="sound-light" aria-hidden="true"><div></div></div></div>'
+ // La escena completa adquiere un tono tenue, con acentos más intensos en los motivos musicales.
+ return '<div class="sound-progress" style="--row:'+row+'%;--scene:url(escena-'+sheet+'.png?v=8);--light:url(escena-'+sheet+'-luz.png?v=8)" role="progressbar" aria-label="Progreso de la escucha" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-valuetext="0 de 16 segundos"><div class="sound-scene" aria-hidden="true"></div><div class="sound-light" aria-hidden="true"><div class="sound-wash"></div><div class="sound-accent"></div></div></div>'
 }
 const playGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12 8 19Z" fill="currentColor"/></svg>'
 const pauseGlyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H11V19H8ZM14 5H17V19H14Z" fill="currentColor"/></svg>'
 function transport(s,compare=false){
  return '<div class="transport"><div class="transport-row"><button type="button" class="play" data-track="'+s.i+'" aria-label="Reproducir '+(compare?s.title:'mezcla')+'">'+playGlyph+'</button>'+timeline(s)+'</div><div class="transport-foot"><output>Mezcla · 0:00 / 0:16</output>'+(!compare?'<button type="button" class="full-mix" hidden>Volver a la mezcla</button>':'')+'</div></div>'
 }
-const player=s=>'<div class="player"><small>Las tres pistas juntas</small><div class="mix"><div>'+names[s.i].map((n,r)=>'<div data-row="'+r+'">'+num(r)+' · '+n+'</div>').join('')+'</div>'+graph(s)+'</div>'+transport(s)+'<aside class="exercise-note">Ejercicio de oído · 16 s · Cuatro vueltas</aside></div>'
+const player=s=>'<div class="player"><small>Las tres pistas juntas</small><div class="mix"><div>'+names[s.i].map((n,r)=>'<div data-row="'+r+'">'+num(r)+' · '+n+'</div>').join('')+'</div>'+graph(s)+'</div>'+transport(s)+'</div>'
 function destinations([,title,artist]){
  const query=encodeURIComponent((title+' '+artist).replaceAll(' · ',' ').replace('Anónimo','gregoriano').replace('Tradición latina','gregoriano'))
  return {Spotify:'https://open.spotify.com/search/'+query,YouTube:'https://www.youtube.com/results?search_query='+query}

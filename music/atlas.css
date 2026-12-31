@@ -92,9 +92,7 @@ section:not(.cover),footer,.bottom{padding:48px var(--m)}
 span{font-family:Arial,sans-serif}
 .works button:target{box-shadow:inset 0 4px var(--accent)}
 @media(max-width:365px){.details strong{font-size:14px}.details button{font-size:12px}}
-.reading{padding:30px var(--m)}
-.reading small,.player small{margin-bottom:10px}
-.reading aside{max-width:760px;margin-top:8px;font-size:14px}
+.player small{margin-bottom:10px}
 .details svg{width:100%;margin:12px auto}
 .details button[data-current]{box-shadow:inset 0 3px var(--accent)}
 .details small{min-height:3em;letter-spacing:.04em}
@@ -235,12 +233,13 @@ sub{font-size:11px;opacity:.82;margin-top:4px}
 .sound-scene,.sound-light>div{position:absolute;inset:0;mask-size:100% 400%;mask-position:0 var(--row);mask-repeat:no-repeat}
 .sound-scene{background:currentColor;opacity:.34;mask-image:var(--scene)}
 .sound-light{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--played)) 0 0);mask-image:linear-gradient(to right,#000 max(0%,calc(var(--played) - 7%)),transparent var(--played))}
-.sound-light>div{background:var(--accent);mask-image:var(--light)}
+.sound-wash{background:var(--accent);opacity:.34;mask-image:var(--scene)}
+.sound-accent{background:var(--accent);mask-image:var(--light)}
+.sound-progress[aria-valuenow="16.0"] .sound-light{mask-image:none}
 .transport-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-left:60px;min-height:30px}
 .transport-foot output,.full-mix{font-size:11px;line-height:1.3;margin:0;color:inherit;font-variant-numeric:tabular-nums}
 .full-mix{color:var(--accent);min-height:32px;text-decoration:underline;text-underline-offset:3px}
 .full-mix[hidden]{display:none}
-.exercise-note{font-size:11px;opacity:.75;margin:10px 0 0}
 .pair .transport{max-width:300px}
 .pair .transport-row{gap:7px}
 .pair .transport .play{width:36px;height:36px;min-height:36px}
